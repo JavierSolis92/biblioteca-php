@@ -1,5 +1,5 @@
 </main>
-<footer class="border-top py-3 text-center text-muted small">
+<footer class="border-top py-3 text-center text-muted small mt-auto">
     <div class="container">
         Biblioteca &copy; <?php echo date('Y'); ?>
     </div>
