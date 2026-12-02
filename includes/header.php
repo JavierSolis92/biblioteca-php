@@ -31,7 +31,7 @@ $rolActual = $_SESSION['rol'] ?? '';
             <?php else : ?>
                 <span class="small text-muted">Invitado</span>
             <?php endif; ?>
-            <a href="#" class="btn btn-outline-danger btn-sm">Cerrar sesión</a>
+            <a href="login.php" class="btn btn-outline-danger btn-sm">Cerrar sesión</a>
         </div>
 
         

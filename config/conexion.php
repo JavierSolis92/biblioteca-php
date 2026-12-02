@@ -1,10 +1,10 @@
 <?php
 $host = 'localhost';
 $usuario = 'root';
-$clave = '';
+$password = '';
 $bd = 'biblioteca_db';
 
-$conexion = mysqli_connect($host, $usuario, $$clave, $bd);
+$conexion = mysqli_connect($host, $usuario, $password, $bd);
 
 if(!$conexion){
     die('Error de conexion: ' . mysqli_connect_error());
