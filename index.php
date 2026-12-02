@@ -12,7 +12,7 @@ $rol = $_SESSION['rol'] ?? 'socio';
         <div class="col-md-6">
             <div class="card">
                 <div class="card-body">
-                    <a href="crud_libros.php" class="stretched-link text-decoration-none text-dark fw-semibold fs-5">
+                    <a href="libros.php" class="stretched-link text-decoration-none text-dark fw-semibold fs-5">
                         Gestión de libros
                     </a>
                 </div>
