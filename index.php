@@ -1,7 +1,16 @@
 <?php
-require_once __DIR__ . '/includes/header.php';
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
-$rol = $_SESSION['rol'] ?? 'socio';
+if (!isset($_SESSION['usuario_id']) || !isset($_SESSION['rol'])) {
+    header('Location: login.php');
+    exit;
+}
+
+$rol = $_SESSION['rol'];
+
+require_once __DIR__ . '/includes/header.php';
 ?>
 
 <h1 class="mb-4">Inicio</h1>
@@ -26,7 +35,7 @@ $rol = $_SESSION['rol'] ?? 'socio';
         <div class="col-md-4">
             <div class="card">
                 <div class="card-body">
-                    <a href="libros.php" class="stretched-link text-decoration-none text-dark fw-semibold fs-5">
+                    <a href="catalogo.php" class="stretched-link text-decoration-none text-dark fw-semibold fs-5">
                         Catálogo de libros
                     </a>
                 </div>
