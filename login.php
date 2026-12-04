@@ -1,14 +1,14 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
 require_once __DIR__ . '/config/conexion.php';
+require_once __DIR__ . '/includes/funciones.php';
+
+asegurarSesion();
 
 $error = '';
 $email = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = trim($_POST['email'] ?? '');
+    $email = limpiarTexto($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
 
     if ($email === '' || $password === '') {
@@ -54,12 +54,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <main class="container flex-grow-1 d-flex align-items-center py-4">
     <div class="row justify-content-center w-100">
         <div class="col-md-5">
-            <h3 class="mb-4">Iniciar sesión</h3>
+            <h1 class="h3 mb-4">Iniciar sesión</h1>
 
             <?php if ($error !== '') : ?>
-                <div class="alert alert-danger" role="alert">
-                    <?php echo $error; ?>
-                </div>
+                <div class="alert alert-danger" role="alert"><?php echo htmlspecialchars($error); ?></div>
             <?php endif; ?>
 
             <form method="POST" novalidate>
@@ -74,9 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <button type="submit" class="btn btn-dark w-100">Ingresar</button>
             </form>
 
-            <p class="mt-3 small text-muted text-center">
-                ¿No tenes cuenta? <a href="registro.php">Registrarse</a>
-            </p>
+            <p class="mt-3 small text-muted text-center">¿No tenes cuenta? <a href="registro.php">Registrarse</a></p>
         </div>
     </div>
 

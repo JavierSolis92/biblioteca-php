@@ -1,10 +1,8 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
 require_once __DIR__ . '/config/conexion.php';
-require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/includes/funciones.php';
+
+asegurarSesion();
 
 $error = '';
 $nombre = '';
@@ -13,9 +11,9 @@ $mensaje = '';
 $consultaEnviada = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nombre = trim(stripslashes($_POST['nombre'] ?? ''));
-    $email = trim(stripslashes($_POST['email'] ?? ''));
-    $mensaje = trim(stripslashes($_POST['mensaje'] ?? ''));
+    $nombre = limpiarTexto($_POST['nombre'] ?? '');
+    $email = limpiarTexto($_POST['email'] ?? '');
+    $mensaje = limpiarTexto($_POST['mensaje'] ?? '');
 
     if ($nombre === '' || $email === '' || $mensaje === '') {
         $error = 'Completá nombre, correo y mensaje.';
@@ -33,6 +31,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $mensaje = '';
     }
 }
+
+require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="row justify-content-center">
@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <?php if ($error !== '') : ?>
-            <div class="alert alert-danger" role="alert"><?php echo $error; ?></div>
+            <div class="alert alert-danger" role="alert"><?php echo htmlspecialchars($error); ?></div>
         <?php endif; ?>
 
         <form method="POST" novalidate autocomplete="off">
@@ -68,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php if ($consultaEnviada !== null) : ?>
             <div class="card mt-4">
                 <div class="card-body">
-                    <h6 class="mb-3">Consulta enviada (simulación de correo)</h6>
+                    <h2 class="h6 mb-3">Consulta enviada (simulación de correo)</h2>
                     <p class="mb-1">Nombre: <?php echo htmlspecialchars($consultaEnviada['nombre']); ?></p>
                     <p class="mb-1">Correo: <?php echo htmlspecialchars($consultaEnviada['email']); ?></p>
                     <p class="mb-0">Mensaje: <?php echo nl2br(htmlspecialchars($consultaEnviada['mensaje'])); ?></p>

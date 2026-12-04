@@ -1,16 +1,16 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
 require_once __DIR__ . '/config/conexion.php';
+require_once __DIR__ . '/includes/funciones.php';
+
+asegurarSesion();
 
 $error = '';
 $nombre = '';
 $email = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nombre = trim($_POST['nombre'] ?? '');
-    $email = trim($_POST['email'] ?? '');
+    $nombre = limpiarTexto($_POST['nombre'] ?? '');
+    $email = limpiarTexto($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
     $passwordConfirmar = $_POST['password_confirmar'] ?? '';
 
@@ -74,9 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <h1 class="h3 mb-4">Registro</h1>
 
             <?php if ($error !== '') : ?>
-                <div class="alert alert-danger" role="alert">
-                    <?php echo $error; ?>
-                </div>
+                <div class="alert alert-danger" role="alert"><?php echo htmlspecialchars($error); ?></div>
             <?php endif; ?>
 
             <form method="POST" novalidate>
@@ -84,29 +82,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <label for="nombre" class="form-label">Nombre</label>
                     <input type="text" id="nombre" name="nombre" class="form-control" value="<?php echo htmlspecialchars($nombre); ?>">
                 </div>
-
                 <div class="mb-3">
                     <label for="email" class="form-label">Correo electrónico</label>
                     <input type="email" id="email" name="email" class="form-control" value="<?php echo htmlspecialchars($email); ?>">
                 </div>
-
                 <div class="mb-3">
                     <label for="password" class="form-label">Contraseña</label>
                     <input type="password" id="password" name="password" class="form-control">
                 </div>
-
                 <div class="mb-3">
                     <label for="password_confirmar" class="form-label">Confirmar contraseña</label>
                     <input type="password" id="password_confirmar" name="password_confirmar" class="form-control">
                 </div>
-
                 <button type="submit" class="btn btn-dark w-100">Registrarse</button>
             </form>
 
-            <p class="mt-3 small text-muted text-center">
-                ¿Tenes cuenta? <a href="#">Iniciar sesión</a>
-            </p>
-
+            <p class="mt-3 small text-muted text-center">¿Tenes cuenta? <a href="login.php">Iniciar sesión</a></p>
         </div>
     </div>
 

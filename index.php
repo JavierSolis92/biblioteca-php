@@ -1,7 +1,7 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once __DIR__ . '/includes/funciones.php';
+
+asegurarSesion();
 
 if (!isset($_SESSION['usuario_id']) || !isset($_SESSION['rol'])) {
     header('Location: login.php');
@@ -15,49 +15,43 @@ require_once __DIR__ . '/includes/header.php';
 
 <h1 class="mb-4">Inicio</h1>
 
-<!-- Administrador -->
 <?php if ($rol === 'administrador') : ?>
     <div class="row g-3">
         <div class="col-md-6">
             <div class="card">
                 <div class="card-body">
-                    <a href="libros.php" class="stretched-link text-decoration-none text-dark fw-semibold fs-5">
-                        Gestión de libros
-                    </a>
+                    <a href="libros.php" class="stretched-link text-decoration-none text-dark fw-semibold fs-5">Gestión de libros</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <a href="prestamos.php" class="stretched-link text-decoration-none text-dark fw-semibold fs-5">Préstamos y devoluciones</a>
                 </div>
             </div>
         </div>
     </div>
-
-<!-- Socio -->
 <?php elseif ($rol === 'socio') : ?>
     <div class="row g-3">
         <div class="col-md-4">
             <div class="card">
                 <div class="card-body">
-                    <a href="catalogo.php" class="stretched-link text-decoration-none text-dark fw-semibold fs-5">
-                        Catálogo de libros
-                    </a>
+                    <a href="catalogo.php" class="stretched-link text-decoration-none text-dark fw-semibold fs-5">Catálogo de libros</a>
                 </div>
             </div>
         </div>
-
         <div class="col-md-4">
             <div class="card">
                 <div class="card-body">
-                    <a href="prestamos.php" class="stretched-link text-decoration-none text-dark fw-semibold fs-5">
-                        Mis préstamos
-                    </a>
+                    <a href="prestamos.php" class="stretched-link text-decoration-none text-dark fw-semibold fs-5">Mis préstamos</a>
                 </div>
             </div>
         </div>
-
         <div class="col-md-4">
             <div class="card">
                 <div class="card-body">
-                    <a href="contacto.php" class="stretched-link text-decoration-none text-dark fw-semibold fs-5">
-                        Contacto
-                    </a>
+                    <a href="contacto.php" class="stretched-link text-decoration-none text-dark fw-semibold fs-5">Contacto</a>
                 </div>
             </div>
         </div>

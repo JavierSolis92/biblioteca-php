@@ -1,14 +1,8 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
 require_once __DIR__ . '/config/conexion.php';
+require_once __DIR__ . '/includes/funciones.php';
 
-if (!isset($_SESSION['usuario_id']) || ($_SESSION['rol'] ?? '') !== 'administrador') {
-    header('Location: index.php');
-    exit;
-}
+requerirRol('administrador');
 
 $error = '';
 $porPagina = 5;
@@ -35,9 +29,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($accion === 'guardar') {
         $id = filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        $titulo = trim($_POST['titulo'] ?? '');
-        $autor = trim($_POST['autor'] ?? '');
-        $categoria = trim($_POST['categoria'] ?? '');
+        $titulo = limpiarTexto($_POST['titulo'] ?? '');
+        $autor = limpiarTexto($_POST['autor'] ?? '');
+        $categoria = limpiarTexto($_POST['categoria'] ?? '');
         $anio = filter_var($_POST['anio'] ?? '', FILTER_VALIDATE_INT);
         $stockTotal = filter_var($_POST['stock_total'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
 
@@ -147,7 +141,7 @@ require_once __DIR__ . '/includes/header.php';
 </div>
 
 <?php if ($error !== '') : ?>
-    <div class="alert alert-danger" role="alert"><?php echo $error; ?></div>
+    <div class="alert alert-danger" role="alert"><?php echo htmlspecialchars($error); ?></div>
 <?php endif; ?>
 
 <div class="row g-4">
