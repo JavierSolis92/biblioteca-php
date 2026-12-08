@@ -15,7 +15,7 @@ function calcularFechaDevolucion(string $fechaBase = '', int $dias = 7): string
     return date('Y-m-d', strtotime('+' . $dias . ' days', $timestamp));
 }
 
-function asegurarSesion(): void
+function iniciarSesionSiNoExiste(): void
 {
     if (session_status() === PHP_SESSION_NONE) {
         session_start();
@@ -24,7 +24,7 @@ function asegurarSesion(): void
 
 function requerirRol(string $rolEsperado): void
 {
-    asegurarSesion();
+    iniciarSesionSiNoExiste();
 
     if (!isset($_SESSION['usuario_id']) || ($_SESSION['rol'] ?? '') !== $rolEsperado) {
         header('Location: index.php');

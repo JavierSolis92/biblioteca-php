@@ -1,7 +1,7 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once __DIR__ . '/funciones.php';
+
+iniciarSesionSiNoExiste();
 
 $usuarioNombre = $_SESSION['usuario_nombre'] ?? '';
 $rolActual = $_SESSION['rol'] ?? '';
@@ -27,14 +27,11 @@ $rolActual = $_SESSION['rol'] ?? '';
                         (<?php echo htmlspecialchars($rolActual); ?>)
                     <?php endif; ?>
                 </span>
-                
+                <a href="logout.php" class="btn btn-outline-danger btn-sm">Cerrar sesión</a>
             <?php else : ?>
                 <span class="small text-muted">Invitado</span>
             <?php endif; ?>
-            <a href="login.php" class="btn btn-outline-danger btn-sm">Cerrar sesión</a>
         </div>
-
-        
     </div>
 </nav>
-<main class="container mb-5">
+<main class="container flex-grow-1 mb-5">

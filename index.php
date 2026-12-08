@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/funciones.php';
 
-asegurarSesion();
+iniciarSesionSiNoExiste();
 
 if (!isset($_SESSION['usuario_id']) || !isset($_SESSION['rol'])) {
     header('Location: login.php');
@@ -20,7 +20,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="col-md-6">
             <div class="card">
                 <div class="card-body">
-                    <a href="libros.php" class="stretched-link text-decoration-none text-dark fw-semibold fs-5">Gestión de libros</a>
+                    <a href="gestionLibros.php" class="stretched-link text-decoration-none text-dark fw-semibold fs-5">Gestión de libros</a>
                 </div>
             </div>
         </div>
@@ -32,6 +32,7 @@ require_once __DIR__ . '/includes/header.php';
             </div>
         </div>
     </div>
+
 <?php elseif ($rol === 'socio') : ?>
     <div class="row g-3">
         <div class="col-md-4">

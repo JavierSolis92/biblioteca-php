@@ -2,7 +2,7 @@
 require_once __DIR__ . '/config/conexion.php';
 require_once __DIR__ . '/includes/funciones.php';
 
-asegurarSesion();
+iniciarSesionSiNoExiste();
 
 $error = '';
 $nombre = '';

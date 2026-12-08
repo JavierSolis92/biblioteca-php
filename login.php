@@ -2,30 +2,35 @@
 require_once __DIR__ . '/config/conexion.php';
 require_once __DIR__ . '/includes/funciones.php';
 
-asegurarSesion();
+iniciarSesionSiNoExiste();
 
 $error = '';
-$email = '';
+$recordarEmail = isset($_COOKIE['recordar_email']);
+$email = $recordarEmail ? limpiarTexto($_COOKIE['recordar_email']) : '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = limpiarTexto($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
+    $recordarEmail = isset($_POST['recordar_email']);
 
     if ($email === '' || $password === '') {
         $error = 'Completá tu correo y contraseña.';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = 'Ingresá un correo electrónico válido.';
     } else {
-        $stmt = mysqli_prepare(
-            $conexion,
-            'SELECT id, nombre, email, password, rol FROM usuarios WHERE email = ? LIMIT 1'
-        );
+        $stmt = mysqli_prepare( $conexion, 'SELECT id, nombre, email, password, rol FROM usuarios WHERE email = ? LIMIT 1');
         mysqli_stmt_bind_param($stmt, 's', $email);
         mysqli_stmt_execute($stmt);
         $resultado = mysqli_stmt_get_result($stmt);
         $usuario = mysqli_fetch_assoc($resultado);
 
         if ($usuario && $password === $usuario['password']) {
+            if ($recordarEmail) {
+                setcookie('recordar_email', $usuario['email'], time() + 60 * 60 * 24 * 30, '/');
+            } else {
+                setcookie('recordar_email', '', time() - 3600, '/');
+            }
+
             $_SESSION['usuario_id'] = $usuario['id'];
             $_SESSION['usuario_nombre'] = $usuario['nombre'];
             $_SESSION['usuario_email'] = $usuario['email'];
@@ -68,6 +73,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="mb-3">
                     <label for="password" class="form-label">Contraseña</label>
                     <input type="password" id="password" name="password" class="form-control">
+                </div>
+                <div class="mb-3 form-check">
+                    <input type="checkbox" id="recordar_email" name="recordar_email" class="form-check-input" <?php echo $recordarEmail ? 'checked' : ''; ?>>
+                    <label for="recordar_email" class="form-check-label">Recordar correo</label>
                 </div>
                 <button type="submit" class="btn btn-dark w-100">Ingresar</button>
             </form>
