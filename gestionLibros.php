@@ -1,20 +1,16 @@
 <?php
-// Carga la conexión a la base de datos y las funciones auxiliares del proyecto.
 require_once __DIR__ . '/config/conexion.php';
 require_once __DIR__ . '/includes/funciones.php';
 
-// Exige sesión iniciada y rol 'administrador' para acceder a esta vista.
 requerirRol('administrador');
 
 $error = '';
 $porPagina = 5;
-// Obtiene el número de página desde la URL (?p=), usa 1 por defecto y evita valores menores a 1.
 $pagina = (int) ($_GET['p'] ?? 1);
 if ($pagina < 1) {
     $pagina = 1;
 }
 
-// Si viene ?editar=ID por GET, busca ese libro para precargar el formulario de edición.
 $libroEditar = null;
 if (isset($_GET['editar'])) {
     $idEditar = (int) $_GET['editar'];
@@ -31,12 +27,10 @@ if (isset($_GET['editar'])) {
     }
 }
 
-// Procesa envíos por POST: guardar (crear o editar) o eliminar.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $accion = $_POST['accion'] ?? '';
 
     if ($accion === 'guardar') {
-        // Toma y limpia los datos enviados desde el formulario.
         $id = (int) ($_POST['id'] ?? 0);
         $titulo = limpiarTexto($_POST['titulo'] ?? '');
         $autor = limpiarTexto($_POST['autor'] ?? '');
@@ -45,7 +39,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stockTotal = (int) ($_POST['stock_total'] ?? 0);
         $anioMaximo = (int) date('Y');
 
-        // Valida campos obligatorios, rango de año y stock total.
         if ($titulo === '' || $autor === '' || $categoria === '') {
             $error = 'Completá título, autor y categoría.';
         } elseif ($anio < 0 || $anio > $anioMaximo) {
@@ -53,7 +46,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($stockTotal < 0) {
             $error = 'Ingresá un stock total válido (0 o mayor).';
         } elseif ($id > 0) {
-            // Si hay $id, actualiza un libro existente y valida también el stock disponible.
             $stockDisponible = (int) ($_POST['stock_disponible'] ?? 0);
 
             if ($stockDisponible < 0) {
@@ -81,14 +73,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 mysqli_stmt_close($stmt);
 
-                // Redirige a la misma página para evitar reenviar el POST al recargar.
                 if ($error === '') {
                     header('Location: gestionLibros.php?p=' . $pagina);
                     exit;
                 }
             }
         } else {
-            // Si no hay $id, inserta un libro nuevo con stock_disponible igual a stock_total.
             $stmt = mysqli_prepare(
                 $conexion,
                 'INSERT INTO libros (titulo, autor, categoria, anio, stock_total, stock_disponible) VALUES (?, ?, ?, ?, ?, ?)'
@@ -108,13 +98,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $idEliminar = (int) ($_POST['id'] ?? 0);
         if ($idEliminar > 0) {
             try {
-                // Intenta eliminar el libro; MySQL bloqueará si tiene préstamos asociados.
                 $stmt = mysqli_prepare($conexion, 'DELETE FROM libros WHERE id = ?');
                 mysqli_stmt_bind_param($stmt, 'i', $idEliminar);
                 mysqli_stmt_execute($stmt);
                 mysqli_stmt_close($stmt);
             } catch (mysqli_sql_exception $e) {
-                // Cierra el statement si quedó abierto y muestra un mensaje amigable.
                 if (isset($stmt) && $stmt instanceof mysqli_stmt) {
                     mysqli_stmt_close($stmt);
                 }
@@ -129,21 +117,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Cuenta el total de libros para calcular la cantidad de páginas.
 $stmtCount = mysqli_prepare($conexion, 'SELECT COUNT(*) AS total FROM libros');
 mysqli_stmt_execute($stmtCount);
 $resCount = mysqli_stmt_get_result($stmtCount);
 $totalLibros = (int) (mysqli_fetch_assoc($resCount)['total'] ?? 0);
 mysqli_stmt_close($stmtCount);
 
-// Calcula páginas totales, ajusta $pagina si excede el máximo y obtiene el desplazamiento (OFFSET).
 $totalPaginas = max(1, (int) ceil($totalLibros / $porPagina));
 if ($pagina > $totalPaginas) {
     $pagina = $totalPaginas;
 }
 $offset = ($pagina - 1) * $porPagina;
 
-// Trae los libros correspondientes a la página actual.
 $stmtList = mysqli_prepare(
     $conexion,
     'SELECT id, titulo, autor, categoria, anio, stock_total, stock_disponible FROM libros ORDER BY id DESC LIMIT ? OFFSET ?'
@@ -192,10 +177,8 @@ require_once __DIR__ . '/includes/header.php';
                                 <td class="text-center"><?php echo (int) $libro['anio']; ?></td>
                                 <td class="text-center text-nowrap"><?php echo (int) $libro['stock_disponible'] . ' / ' . (int) $libro['stock_total']; ?></td>
                                 <td class="text-end text-nowrap">
-                                    <!-- Carga el libro en el formulario lateral conservando la página actual. -->
                                     <a href="gestionLibros.php?editar=<?php echo (int) $libro['id']; ?>&p=<?php echo $pagina; ?>" class="btn btn-sm btn-outline-dark">Editar</a>
-                                    <!-- Envía por POST la orden de eliminar el libro indicado. -->
-                                    <form method="POST" class="d-inline" onsubmit="return confirm('¿Eliminar este libro?');">
+                                    <form method="POST" class="d-inline">
                                         <input type="hidden" name="accion" value="eliminar">
                                         <input type="hidden" name="id" value="<?php echo (int) $libro['id']; ?>">
                                         <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
@@ -224,9 +207,8 @@ require_once __DIR__ . '/includes/header.php';
     <div class="col-md-4">
         <div class="card">
             <div class="card-body">
-                <h2 class="h5 mb-3"><?php echo $libroEditar ? 'Editar libro' : 'Nuevo libro'; ?></h2>
+                <h5 class="mb-3"><?php echo $libroEditar ? 'Editar libro' : 'Nuevo libro'; ?></h5>
 
-                <!-- El mismo formulario sirve para crear o editar según tenga o no $libroEditar. -->
                 <form method="POST" novalidate autocomplete="off">
                     <input type="hidden" name="accion" value="guardar">
                     <input type="hidden" name="id" value="<?php echo $libroEditar ? (int) $libroEditar['id'] : ''; ?>">
@@ -256,7 +238,6 @@ require_once __DIR__ . '/includes/header.php';
                         <input type="number" id="stock_total" name="stock_total" min="0" class="form-control" value="<?php echo htmlspecialchars((string) ($libroEditar['stock_total'] ?? '')); ?>">
                     </div>
 
-                    <!-- Solo al editar mostramos stock_disponible para poder ajustarlo manualmente. -->
                     <?php if ($libroEditar) : ?>
                         <div class="mb-3">
                             <label for="stock_disponible" class="form-label">Stock disponible</label>

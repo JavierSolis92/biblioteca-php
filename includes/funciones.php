@@ -27,7 +27,7 @@ function requerirRol(string $rolEsperado): void
     iniciarSesionSiNoExiste();
 
     if (!isset($_SESSION['usuario_id']) || ($_SESSION['rol'] ?? '') !== $rolEsperado) {
-        header('Location: index.php');
+        header('Location: login.php');
         exit;
     }
 }
